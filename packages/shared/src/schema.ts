@@ -25,6 +25,8 @@ export const CheckRequest = z.object({
   explainInEnglish: z.boolean().default(false),
 });
 export type CheckRequest = z.infer<typeof CheckRequest>;
+/** What callers pass in: fields with defaults are optional. */
+export type CheckRequestInput = z.input<typeof CheckRequest>;
 
 export const RiskLevel = z.enum(["high", "medium", "low"]);
 

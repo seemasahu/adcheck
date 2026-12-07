@@ -1,4 +1,4 @@
-import { CheckRequest, CheckResult, ApiError } from "./schema";
+import { CheckRequest, CheckResult, ApiError, type CheckRequestInput } from "./schema";
 
 export class AdCheckError extends Error {
   constructor(public readonly body: ApiError, public readonly status: number) {
@@ -12,7 +12,7 @@ export class AdCheckError extends Error {
  */
 export async function checkAd(
   baseUrl: string,
-  input: CheckRequest,
+  input: CheckRequestInput,
   opts: { deviceId?: string } = {}
 ): Promise<CheckResult> {
   const body = CheckRequest.parse(input);
