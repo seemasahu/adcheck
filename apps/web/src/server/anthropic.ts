@@ -1,5 +1,9 @@
 import { SYSTEM_PROMPT } from "./system-prompt";
-import type { CheckRequest } from "@adcheck/shared";
+import { z } from "zod";
+import { CheckResult, type CheckRequest } from "@adcheck/shared";
+
+// The exact result shape, sent with the prompt so the model and the validator agree.
+const RESULT_SCHEMA = JSON.stringify(z.toJSONSchema(CheckResult));
 
 const API_URL = "https://api.anthropic.com/v1/messages";
 
@@ -42,9 +46,14 @@ export async function runCheck(input: CheckRequest): Promise<{ text: string; usa
     body: JSON.stringify({
       model: process.env.ANTHROPIC_MODEL ?? "claude-haiku-5-5",
       max_tokens: 1500,
-      temperature: 0,
       // Policy rules are the same for every request, so cache them.
-      system: [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }],
+      system: [
+        {
+          type: "text",
+          text: `${SYSTEM_PROMPT}\n\nJSON Schema for your reply:\n${RESULT_SCHEMA}`,
+          cache_control: { type: "ephemeral" },
+        },
+      ],
       messages: [{ role: "user", content }],
     }),
   });

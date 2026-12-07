@@ -48,7 +48,7 @@ export const CheckResult = z.object({
   rewrite: z.object({
     headline: z.string(),
     adText: z.string(),
-    imageTip: z.string().optional(),
+    imageTip: z.string().nullish(),
   }),
 });
 export type CheckResult = z.infer<typeof CheckResult>;

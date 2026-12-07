@@ -28,7 +28,16 @@ export async function POST(req: Request) {
     console.log(JSON.stringify({ event: "check", verdict: result.verdict, lang: result.detectedLanguage, issues: result.issues.length, ms: Date.now() - started, usage }));
     return NextResponse.json(result);
   } catch (e) {
-    console.error(JSON.stringify({ event: "check_failed", ms: Date.now() - started, reason: (e as Error).message.slice(0, 200) }));
-    return error(500, { error: "server_error", message: "We couldn't check this ad right now. Please try again." });
+    // Zod errors list which fields were wrong (field names only, never ad text).
+    const reason =
+      e instanceof Error && "issues" in e
+        ? "Bad model JSON: " + JSON.stringify((e as { issues: { path: unknown[]; message: string }[] }).issues.map((i) => `${i.path.join(".")}: ${i.message}`))
+        : (e as Error).message;
+    console.error(JSON.stringify({ event: "check_failed", ms: Date.now() - started, reason: reason.slice(0, 500) }));
+    const dev = process.env.NODE_ENV === "development";
+    return error(500, {
+      error: "server_error",
+      message: dev ? `[dev] ${reason.slice(0, 500)}` : "We couldn't check this ad right now. Please try again.",
+    });
   }
 }
